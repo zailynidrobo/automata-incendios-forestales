@@ -1,0 +1,136 @@
+{
+  "replicas": 5,
+  "exp1": {
+    "vel_calculada_media": 0.7817982972944941,
+    "vel_calculada_std": 0.01927861159027604,
+    "vel_frente_media": 0.6627093957917511,
+    "vel_frente_std": 0.02002811327222326,
+    "articulo": 0.69,
+    "experimental": 0.87
+  },
+  "exp2": {
+    "areas": [
+      613.26,
+      738.36,
+      701.64,
+      849.96,
+      594.45
+    ],
+    "media": 699.5339999999999,
+    "std": 92.33171190874779,
+    "articulo_media": 2281.2,
+    "wu_et_al": 2268
+  },
+  "exp3": {
+    "x": [
+      2,
+      4,
+      6,
+      8,
+      10
+    ],
+    "areas": [
+      20.16,
+      33.66,
+      57.94,
+      95.04,
+      155.99
+    ],
+    "razon": [
+      1.0,
+      1.67,
+      2.87,
+      4.71,
+      7.74
+    ],
+    "razon_articulo": [
+      1.0,
+      1.05,
+      1.09,
+      1.28,
+      1.37
+    ]
+  },
+  "exp4": {
+    "x": [
+      0.8,
+      1.0,
+      1.2,
+      1.6,
+      1.8,
+      2.0
+    ],
+    "nombres": [
+      "Agujas de pino aplastadas",
+      "Pino rojo / Huashan / Yunnan",
+      "Ramas y hojas muertas",
+      "Paja (thatch)",
+      "Cyperus rotundus y Betula",
+      "Pastizal"
+    ],
+    "areas": [
+      29.02,
+      44.55,
+      61.11,
+      99.68,
+      122.92,
+      147.47
+    ],
+    "razon": [
+      1.0,
+      1.54,
+      2.11,
+      3.44,
+      4.24,
+      5.08
+    ],
+    "razon_articulo": [
+      1.0,
+      1.17,
+      1.43,
+      1.49,
+      1.6,
+      1.77
+    ]
+  },
+  "exp5": {
+    "x": [
+      5,
+      15,
+      25
+    ],
+    "areas": [
+      35.71,
+      44.55,
+      62.46
+    ],
+    "razon": [
+      1.0,
+      1.25,
+      1.75
+    ],
+    "razon_articulo": [
+      1.0,
+      1.5,
+      1.92
+    ]
+  },
+  "exp6": {
+    "Base (artículo)": {
+      "media": 58.068,
+      "std": 3.3001418151346162
+    },
+    "+ Cortafuegos": {
+      "media": 33.85799999999999,
+      "std": 1.0236288389841302
+    },
+    "+ Mosaico vegetación": {
+      "media": 77.184,
+      "std": 40.273711822974555
+    },
+    "Adaptado completo": {
+      "media": 38.97,
+      "std": 10.89988807281983
+    }
+  }
+}
