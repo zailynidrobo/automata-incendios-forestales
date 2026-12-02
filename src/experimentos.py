@@ -1,6 +1,6 @@
 """
-Experimentos: reproducen las pruebas del artículo (modelo base) y comparan con la
-versión adaptada del grupo. Genera figuras PNG y tablas CSV/JSON en ../resultados.
+Experimentos: reproducen las pruebas del articulo (modelo base) y comparan con la
+version adaptada del grupo. Genera figuras PNG y tablas CSV/JSON en ../resultados.
 
   python experimentos.py            # todos (≈ 5-8 min)
   python experimentos.py --rapido   # menos repeticiones
@@ -19,7 +19,7 @@ OUT = os.path.join(os.path.dirname(__file__), "..", "resultados")
 os.makedirs(OUT, exist_ok=True)
 plt.rcParams.update({"figure.dpi": 130, "font.size": 9})
 
-# Condiciones comunes de las pruebas de sensibilidad del artículo (sección 4)
+# Condiciones comunes de las pruebas de sensibilidad del articulo (seccion 4)
 BASE_SENS = dict(filas=800, columnas=800, ignicion=(400, 400), dir_viento=60,
                  temperatura=15, humedad=40, dias_sin_lluvia=10, ks=1.0, pendiente_max=15)
 
@@ -53,9 +53,8 @@ def panel_formas(modelos, titulos, archivo, sup):
     fig.savefig(os.path.join(OUT, archivo)); plt.close(fig)
 
 
-# ---------------------------------------------------------------------------
 def exp1_validacion(n):
-    """Sec. 2.3: sin viento, 15 °C, RH 40 %, 10 días secos, pendiente máx 15°."""
+    """Sec. 2.3: sin viento, 15 °C, RH 40 %, 10 dias secos, pendiente max 15°."""
     vel_calc, vel_frente, series = [], [], []
     for s in range(n):
         p = ParametrosModelo(**{**BASE_SENS, "filas": 400, "columnas": 400, "ignicion": (200, 200),
@@ -64,17 +63,17 @@ def exp1_validacion(n):
         h = np.array(m.hist_R)
         vel_calc.append(np.nanmean(h[:, 1]))
         t, v = m.velocidad_frente(); vel_frente.append(v[t > 30].mean())
-        # serie de velocidad calculada suavizada (media móvil 10 min) como Fig. 5
+        # serie de velocidad calculada suavizada (media movil 10 min) como Fig. 5
         r = h[:, 1]; k = 10
         series.append((h[k - 1:, 0], np.convolve(np.nan_to_num(r, nan=np.nanmean(r)), np.ones(k) / k, "valid")))
     fig, ax = plt.subplots(figsize=(6, 3))
     t, r = series[0]
-    ax.plot(t, r, color="tab:blue", lw=1, label="Velocidad calculada R (réplica 1)")
+    ax.plot(t, r, color="tab:blue", lw=1, label="Velocidad calculada R (replica 1)")
     ax.axhline(np.mean(vel_calc), color="tab:blue", ls="--", label=f"Media modelo implementado = {np.mean(vel_calc):.2f} m/min")
-    ax.axhline(0.69, color="tab:red", ls=":", label="Media del artículo = 0.69 m/min")
+    ax.axhline(0.69, color="tab:red", ls=":", label="Media del articulo = 0.69 m/min")
     ax.axhline(0.87, color="tab:green", ls="-.", label="Experimental (Yan et al.) = 0.87 m/min")
     ax.set_xlabel("Tiempo (min)"); ax.set_ylabel("R (m/min)"); ax.set_ylim(0, 1.2)
-    ax.set_title("Exp. 1 — Validación de la velocidad de propagación (análogo a Fig. 5)")
+    ax.set_title("Exp. 1 — Validacion de la velocidad de propagacion (analogo a Fig. 5)")
     ax.legend(fontsize=7); ax.grid(alpha=0.3); fig.tight_layout()
     fig.savefig(os.path.join(OUT, "exp1_validacion_velocidad.png")); plt.close(fig)
     return {"vel_calculada_media": float(np.mean(vel_calc)), "vel_calculada_std": float(np.std(vel_calc)),
@@ -83,22 +82,22 @@ def exp1_validacion(n):
 
 
 def exp2_caso_anning(n):
-    """Sec. 3: ignición (200,600), V=4.9 m/s, theta=70°, 15 °C, RH 50.8 %, 10 días,
-    pino de Yunnan, pendiente máx 60°, 360 min. Terreno sintético (sin DEM real)."""
+    """Sec. 3: ignicion (200,600), V=4.9 m/s, theta=70°, 15 °C, RH 50.8 %, 10 dias,
+    pino de Yunnan, pendiente max 60°, 360 min. Terreno sintetico (sin DEM real)."""
     res, final, m = correr(n, 360, guardar_modelo=True, ignicion=(200, 600), viento=4.9,
                            dir_viento=70, humedad=50.8, pendiente_max=60)
     r = res[0]
     fig, axs = plt.subplots(2, 2, figsize=(8, 5.5))
     for ax, k, lab in zip(axs.ravel(), ["quemada_ha", "tasa_quemada", "ardiendo_ha", "tasa_ardiendo"],
-                          ["a. Área quemada (ha)", "b. Tasa de cambio del área quemada (ha/min)",
-                           "c. Área en combustión (ha)", "d. Tasa de cambio del área en combustión (ha/min)"]):
+                          ["a. Area quemada (ha)", "b. Tasa de cambio del area quemada (ha/min)",
+                           "c. Area en combustion (ha)", "d. Tasa de cambio del area en combustion (ha/min)"]):
         ax.plot(r["t"], r[k], color="black", lw=0.9); ax.set_title(lab, fontsize=8)
         ax.set_xlabel("Tiempo (min)"); ax.grid(alpha=0.3)
-    fig.suptitle("Exp. 2 — Caso Anning (condiciones del artículo, terreno sintético) — análogo a Fig. 7")
+    fig.suptitle("Exp. 2 — Caso Anning (condiciones del articulo, terreno sintetico) — analogo a Fig. 7")
     fig.tight_layout(); fig.savefig(os.path.join(OUT, "exp2_caso_anning_indicadores.png")); plt.close(fig)
     fig, ax = plt.subplots(figsize=(4, 4))
     ax.imshow(imagen_rgb(m, recorte_auto(m)), interpolation="nearest"); ax.set_xticks([]); ax.set_yticks([])
-    ax.set_title("Forma del área afectada (réplica 1)"); leyenda(ax)
+    ax.set_title("Forma del area afectada (replica 1)"); leyenda(ax)
     fig.tight_layout(); fig.savefig(os.path.join(OUT, "exp2_caso_anning_forma.png")); plt.close(fig)
     guardar_csv("exp2_caso_anning.csv", ["replica", "area_quemada_ha"],
                 [(i + 1, round(a, 2)) for i, a in enumerate(final)])
@@ -114,12 +113,12 @@ def exp3_viento(n):
         medias.append(final.mean()); curvas.append(res[0]); modelos.append(m)
     ratios = np.array(medias) / medias[0]
     panel_formas([modelos[i] for i in (0, 1, 2)], ["a. 2 m/s", "b. 4 m/s", "c. 6 m/s"],
-                 "exp3_viento_formas.png", "Exp. 3 — Forma del frente vs velocidad del viento (análogo a Fig. 8)")
+                 "exp3_viento_formas.png", "Exp. 3 — Forma del frente vs velocidad del viento (analogo a Fig. 8)")
     fig, axs = plt.subplots(1, 2, figsize=(9, 3.3))
     for v, r in zip(vientos, curvas):
         axs[0].plot(r["t"], r["quemada_ha"], label=f"{v} m/s")
         axs[1].plot(r["t"], r["ardiendo_ha"], label=f"{v} m/s")
-    axs[0].set_title("a. Área quemada (ha)"); axs[1].set_title("b. Área en combustión (ha)")
+    axs[0].set_title("a. Area quemada (ha)"); axs[1].set_title("b. Area en combustion (ha)")
     for ax in axs: ax.set_xlabel("Tiempo (min)"); ax.legend(fontsize=7); ax.grid(alpha=0.3)
     fig.tight_layout(); fig.savefig(os.path.join(OUT, "exp3_viento_curvas.png")); plt.close(fig)
     guardar_csv("exp3_viento.csv", ["viento_ms", "area_media_ha", "razon_modelo", "razon_articulo"],
@@ -136,7 +135,7 @@ def exp4_vegetacion(n):
         medias.append(final.mean()); modelos.append(m)
     ratios = np.array(medias) / medias[0]
     panel_formas([modelos[i] for i in (0, 1, 3, 5)], ["Ks=0.8", "Ks=1.0", "Ks=1.6", "Ks=2.0"],
-                 "exp4_vegetacion_formas.png", "Exp. 4 — Forma del frente vs tipo de vegetación (análogo a Fig. 10)")
+                 "exp4_vegetacion_formas.png", "Exp. 4 — Forma del frente vs tipo de vegetacion (analogo a Fig. 10)")
     guardar_csv("exp4_vegetacion.csv", ["vegetacion", "ks", "area_media_ha", "razon_modelo", "razon_articulo"],
                 [(nm, k, round(a, 2), round(r, 2), pr) for nm, k, a, r, pr in zip(nombres, ks, medias, ratios, paper)])
     return {"x": ks, "nombres": nombres, "areas": np.round(medias, 2).tolist(), "razon": np.round(ratios, 2).tolist(), "razon_articulo": paper}
@@ -150,7 +149,7 @@ def exp5_pendiente(n):
         medias.append(final.mean()); modelos.append(m)
     ratios = np.array(medias) / medias[0]
     panel_formas(modelos, [f"{s}°" for s in pend], "exp5_pendiente_formas.png",
-                 "Exp. 5 — Forma del frente vs pendiente máxima (análogo a Fig. 12)")
+                 "Exp. 5 — Forma del frente vs pendiente maxima (analogo a Fig. 12)")
     guardar_csv("exp5_pendiente.csv", ["pendiente_max", "area_media_ha", "razon_modelo", "razon_articulo"],
                 [(s, round(a, 2), round(r, 2), pr) for s, a, r, pr in zip(pend, medias, ratios, paper)])
     return {"x": pend, "areas": np.round(medias, 2).tolist(), "razon": np.round(ratios, 2).tolist(), "razon_articulo": paper}
@@ -158,25 +157,25 @@ def exp5_pendiente(n):
 
 def fig_razones(r3, r4, r5):
     fig, axs = plt.subplots(1, 3, figsize=(11, 3.2))
-    for ax, r, xl, t in zip(axs, [r3, r4, r5], ["Viento (m/s)", "Ks", "Pendiente máx (°)"],
-                            ["Viento", "Vegetación", "Pendiente"]):
+    for ax, r, xl, t in zip(axs, [r3, r4, r5], ["Viento (m/s)", "Ks", "Pendiente max (°)"],
+                            ["Viento", "Vegetacion", "Pendiente"]):
         ax.plot(r["x"], r["razon"], "o-", label="Modelo implementado")
-        ax.plot(r["x"], r["razon_articulo"], "s--", label="Artículo (Tablas 5-7)")
-        ax.set_xlabel(xl); ax.set_ylabel("Área / área del primer nivel"); ax.set_title(t)
+        ax.plot(r["x"], r["razon_articulo"], "s--", label="Articulo (Tablas 5-7)")
+        ax.set_xlabel(xl); ax.set_ylabel("Area / area del primer nivel"); ax.set_title(t)
         ax.grid(alpha=0.3); ax.legend(fontsize=7)
-    fig.suptitle("Razón de área quemada respecto al nivel más bajo: implementación vs artículo")
+    fig.suptitle("Razon de area quemada respecto al nivel mas bajo: implementacion vs articulo")
     fig.tight_layout(); fig.savefig(os.path.join(OUT, "comparacion_razones.png")); plt.close(fig)
 
 
 def exp6_adaptacion(n):
-    """Modelo base (homogéneo, sin obstáculos) vs adaptado (cortafuegos y mosaico)."""
+    """Modelo base (homogeneo, sin obstaculos) vs adaptado (cortafuegos y mosaico)."""
     cfg = dict(viento=6, dir_viento=60, filas=400, columnas=400, ignicion=(200, 200))
     c = 200
     cortaf = [("col", c + 12, 2, (c - 4, c + 2)), ("fila", c - 14, 2, None)]
     variantes = {
-        "Base (artículo)": ParametrosAdaptacion(),
+        "Base (articulo)": ParametrosAdaptacion(),
         "+ Cortafuegos": ParametrosAdaptacion(cortafuegos=True, posicion_cortafuegos=cortaf),
-        "+ Mosaico vegetación": ParametrosAdaptacion(mosaico_vegetacion=True),
+        "+ Mosaico vegetacion": ParametrosAdaptacion(mosaico_vegetacion=True),
         "Adaptado completo": ParametrosAdaptacion(cortafuegos=True, mosaico_vegetacion=True, posicion_cortafuegos=cortaf),
     }
     out, modelos, curvas = {}, [], {}
@@ -194,8 +193,8 @@ def exp6_adaptacion(n):
     fig.tight_layout(rect=(0, 0, 1, 0.93)); fig.savefig(os.path.join(OUT, "exp6_base_vs_adaptado.png")); plt.close(fig)
     fig, ax = plt.subplots(figsize=(6, 3.2))
     for nm, r in curvas.items(): ax.plot(r["t"], r["quemada_ha"], label=nm)
-    ax.set_xlabel("Tiempo (min)"); ax.set_ylabel("Área quemada (ha)"); ax.legend(fontsize=7); ax.grid(alpha=0.3)
-    ax.set_title("Exp. 6 — Evolución del área quemada"); fig.tight_layout()
+    ax.set_xlabel("Tiempo (min)"); ax.set_ylabel("Area quemada (ha)"); ax.legend(fontsize=7); ax.grid(alpha=0.3)
+    ax.set_title("Exp. 6 — Evolucion del area quemada"); fig.tight_layout()
     fig.savefig(os.path.join(OUT, "exp6_curvas.png")); plt.close(fig)
     guardar_csv("exp6_adaptacion.csv", ["variante", "area_media_ha", "desv_ha"],
                 [(k, round(v["media"], 2), round(v["std"], 2)) for k, v in out.items()])

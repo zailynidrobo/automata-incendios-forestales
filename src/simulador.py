@@ -1,15 +1,15 @@
 """
-Simulador visual del autómata celular de incendios (modelo multifactor de Wang Zhengfei).
+Simulador visual del automata celular de incendios (modelo multifactor de Wang Zhengfei).
 
 Ejemplos:
-  python simulador.py                                   # validación: sin viento, 15 °C, RH 40 %
+  python simulador.py                                   # validacion: sin viento, 15 °C, RH 40 %
   python simulador.py --viento 6 --dir 60 --pendiente 15
   python simulador.py --vegetacion Pastizal --viento 5
   python simulador.py --cortafuegos --mosaico --viento 6 --minutos 400
-  python simulador.py --viento 6 --gif ../resultados/sim.gif   # guarda animación
+  python simulador.py --viento 6 --gif ../resultados/sim.gif   # guarda animacion
 
-Muestra en vivo la grilla (estados S0..S4, relieve sombreado, obstáculos) y las
-curvas de área quemada / en combustión en cada iteración.
+Muestra en vivo la grilla (estados S0..S4, relieve sombreado, obstaculos) y las
+curvas de area quemada / en combustion en cada iteracion.
 """
 import argparse
 import numpy as np
@@ -30,8 +30,8 @@ def construir(args):
     c = args.tam // 2
     a = ParametrosAdaptacion(
         cortafuegos=args.cortafuegos, mosaico_vegetacion=args.mosaico,
-        posicion_cortafuegos=[("col", c + 12, 2, (c - 4, c + 2)),   # vía N-S con un paso
-                              ("fila", c - 14, 2, None)])           # río E-O
+        posicion_cortafuegos=[("col", c + 12, 2, (c - 4, c + 2)),   # via N-S con un paso
+                              ("fila", c - 14, 2, None)])           # rio E-O
     return AutomataIncendio(p, a)
 
 
@@ -43,14 +43,14 @@ def main():
     ap.add_argument("--rh", type=float, default=40.0)
     ap.add_argument("--viento", type=float, default=0.0, help="m/s")
     ap.add_argument("--dir", type=float, default=60.0, help="grados desde el Norte, horario")
-    ap.add_argument("--dias", type=int, default=10, help="días consecutivos sin lluvia")
+    ap.add_argument("--dias", type=int, default=10, help="dias consecutivos sin lluvia")
     ap.add_argument("--vegetacion", default="Pino rojo / Huashan / Yunnan", choices=list(VEGETACION_KS))
-    ap.add_argument("--pendiente", type=float, default=15.0, help="pendiente máxima (°)")
+    ap.add_argument("--pendiente", type=float, default=15.0, help="pendiente maxima (°)")
     ap.add_argument("--semilla", type=int, default=1)
-    ap.add_argument("--cortafuegos", action="store_true", help="(adaptación) obstáculos no combustibles")
-    ap.add_argument("--mosaico", action="store_true", help="(adaptación) mosaico de vegetación")
+    ap.add_argument("--cortafuegos", action="store_true", help="(adaptacion) obstaculos no combustibles")
+    ap.add_argument("--mosaico", action="store_true", help="(adaptacion) mosaico de vegetacion")
     ap.add_argument("--cada", type=int, default=2, help="iteraciones por cuadro")
-    ap.add_argument("--gif", default=None, help="ruta para guardar la animación en GIF")
+    ap.add_argument("--gif", default=None, help="ruta para guardar la animacion en GIF")
     args = ap.parse_args()
 
     m = construir(args)
@@ -66,13 +66,13 @@ def main():
                     arrowprops=dict(arrowstyle="->", color="white", lw=2))
         ax.text(km * 0.88, km * 0.2, f"{args.viento:g} m/s", color="white", ha="center", fontsize=8)
     titulo = ax.set_title("")
-    l1, = ax2.plot([], [], color="black", label="Área quemada (ha)")
-    l2, = ax2.plot([], [], color="red", label="Área en combustión (ha)")
+    l1, = ax2.plot([], [], color="black", label="Area quemada (ha)")
+    l2, = ax2.plot([], [], color="red", label="Area en combustion (ha)")
     ax2.set_xlim(0, args.minutos); ax2.set_xlabel("Tiempo (min)"); ax2.set_ylabel("ha")
     ax2.legend(loc="upper left"); ax2.grid(alpha=0.3)
     info = (f"R0={m.R0:.2f} m/min · pm={m.pm:.1f} · T={args.temp}°C · RH={args.rh}% · "
-            f"pend. máx={args.pendiente}°")
-    fig.suptitle("Autómata celular de incendio forestal — modelo multifactor (Wang Zhengfei)\n" + info, fontsize=10)
+            f"pend. max={args.pendiente}°")
+    fig.suptitle("Automata celular de incendio forestal — modelo multifactor (Wang Zhengfei)\n" + info, fontsize=10)
 
     n_cuadros = int(args.minutos / args.cada)
 

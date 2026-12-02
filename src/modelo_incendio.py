@@ -1,27 +1,27 @@
 """
-Autómata celular de propagación de incendios forestales con acoplamiento multifactor.
+Automata celular de propagacion de incendios forestales con acoplamiento multifactor.
 
-Adaptación de:
+Adaptacion de:
   Z. Fangrong, G. Yuning, Q. Guochao, M. Yi, W. Guofang (2024).
   "Multi-factor coupled forest fire model based on cellular automata".
   Journal of Safety Science and Resilience 5, 413-421.
 
-Elementos del artículo que se conservan:
+Elementos del articulo que se conservan:
   * Grilla 2D de celdas de 30 m x 30 m, vecindario de Moore (8 vecinos).
-  * Cinco estados S0..S4 (Tabla 1 del artículo).
-  * Velocidad de propagación de Wang Zhengfei: R = R0 * Ks * Kw * Kphi (Ec. 2).
+  * Cinco estados S0..S4 (Tabla 1 del articulo).
+  * Velocidad de propagacion de Wang Zhengfei: R = R0 * Ks * Kw * Kphi (Ec. 2).
   * R0 = aT + bV + c(100-RH) - D, a=0.03, b=0.05, c=0.01, D=0.3 (Ec. 3).
-  * Ks según tipo de vegetación (Tabla 2).
-  * Kw = exp(0.1783 * v * cos(theta - beta_dir)) proyectado por dirección (Tabla 3).
-  * Kphi = exp(+-3.533 * tan(|phi|)^1.2) según pendiente relativa (Ec. 4-7).
-  * Probabilidad de ignición P = (pf/pt) * (pd + pm + pks + ps), normalizada (Ec. 1),
-    con pt (dificultad de ignición) entero aleatorio en [1, 255] por celda.
-  * Métricas: área quemada, tasa de cambio del área quemada, área en combustión
+  * Ks segun tipo de vegetacion (Tabla 2).
+  * Kw = exp(0.1783 * v * cos(theta - beta_dir)) proyectado por direccion (Tabla 3).
+  * Kphi = exp(+-3.533 * tan(|phi|)^1.2) segun pendiente relativa (Ec. 4-7).
+  * Probabilidad de ignicion P = (pf/pt) * (pd + pm + pks + ps), normalizada (Ec. 1),
+    con pt (dificultad de ignicion) entero aleatorio en [1, 255] por celda.
+  * Metricas: area quemada, tasa de cambio del area quemada, area en combustion
     y su tasa de cambio (Ec. 8).
 
-Elementos de la adaptación del grupo (desactivables, ver ParametrosAdaptacion):
-  * Cortafuegos / celdas no combustibles (ríos, vías) como obstáculos.
-  * Mosaico heterogéneo de vegetación (varios Ks en la misma grilla).
+Elementos de la adaptacion del grupo (desactivables, ver ParametrosAdaptacion):
+  * Cortafuegos / celdas no combustibles (rios, vias) como obstaculos.
+  * Mosaico heterogeneo de vegetacion (varios Ks en la misma grilla).
 """
 from __future__ import annotations
 
@@ -29,22 +29,20 @@ from dataclasses import dataclass, field
 import numpy as np
 from scipy.ndimage import gaussian_filter
 
-# ---------------------------------------------------------------------------
 # Estados (Tabla 1)
-# ---------------------------------------------------------------------------
 S0_SIN_QUEMAR = 0      # no quemada, puede encenderse con cierta probabilidad
-S1_ENCENDIDA = 1       # encendida, aún no transfiere calor
+S1_ENCENDIDA = 1       # encendida, aun no transfiere calor
 S2_ARDIENDO = 2        # ardiendo, transfiere calor a sus vecinas
-S3_EXTINGUIENDOSE = 3  # extinguiéndose, ya no transfiere calor
+S3_EXTINGUIENDOSE = 3  # extinguiendose, ya no transfiere calor
 S4_QUEMADA = 4         # extinguida / consumida
-NO_COMBUSTIBLE = 5     # (adaptación) cortafuegos, río o vía: nunca arde
+NO_COMBUSTIBLE = 5     # (adaptacion) cortafuegos, rio o via: nunca arde
 
 NOMBRES_ESTADO = {
     0: "S0 sin quemar", 1: "S1 encendida", 2: "S2 ardiendo",
-    3: "S3 extinguiéndose", 4: "S4 quemada", 5: "No combustible",
+    3: "S3 extinguiendose", 4: "S4 quemada", 5: "No combustible",
 }
 
-# Tabla 2: coeficiente de configuración del combustible Ks
+# Tabla 2: coeficiente de configuracion del combustible Ks
 VEGETACION_KS = {
     "Agujas de pino aplastadas": 0.8,
     "Pino rojo / Huashan / Yunnan": 1.0,
@@ -55,7 +53,7 @@ VEGETACION_KS = {
 }
 
 # Vecindario de Moore. Filas crecen hacia el SUR, columnas hacia el ESTE.
-# (dfila, dcol, nombre, ángulo beta medido en sentido horario desde el Norte)
+# (dfila, dcol, nombre, angulo beta medido en sentido horario desde el Norte)
 VECINOS = [
     (-1, -1, "NO", 1.75 * np.pi),  # OA noroeste
     (-1,  0, "N",  0.00 * np.pi),  # OB norte
@@ -73,10 +71,10 @@ class ParametrosModelo:
     # Grilla
     filas: int = 800
     columnas: int = 800
-    tam_celda: float = 30.0            # m (artículo: 30 m x 30 m)
-    dt: float = 1.0                    # min por iteración
-    # Meteorología (uniforme en espacio y tiempo, como en el artículo)
-    temperatura: float = 15.0          # T máx diaria (°C)
+    tam_celda: float = 30.0            # m (articulo: 30 m x 30 m)
+    dt: float = 1.0                    # min por iteracion
+    # Meteorologia (uniforme en espacio y tiempo, como en el articulo)
+    temperatura: float = 15.0          # T max diaria (°C)
     humedad: float = 40.0              # RH (%)
     viento: float = 0.0                # v (m/s)
     dir_viento: float = 0.0            # theta (grados, horario desde el Norte, hacia donde sopla)
@@ -84,30 +82,28 @@ class ParametrosModelo:
     # Combustible y terreno
     ks: float = 1.0                    # Pino de Yunnan por defecto
     pendiente_max: float = 15.0        # grados
-    # Ignición
+    # Ignicion
     ignicion: tuple = (400, 400)       # (fila, columna)
     semilla: int = 0
     # Duraciones de estados (min)
     t_encendida: float = 2.0           # S1
     factor_t_ardiendo: float = 1.5     # S2 = factor * L / (R0*Ks)
-    factor_t_extincion: float = 0.3    # S3 = factor * duración S2
+    factor_t_extincion: float = 0.3    # S3 = factor * duracion S2
 
 
 @dataclass
 class ParametrosAdaptacion:
     cortafuegos: bool = False          # agrega franjas no combustibles
-    mosaico_vegetacion: bool = False   # Ks heterogéneo por parches
+    mosaico_vegetacion: bool = False   # Ks heterogeneo por parches
     posicion_cortafuegos: list = field(default_factory=list)  # [(tipo, indice, ancho, hueco)]
 
 
-# ---------------------------------------------------------------------------
 # Componentes del modelo de Wang Zhengfei
-# ---------------------------------------------------------------------------
 def velocidad_inicial(T: float, V: float, RH: float) -> float:
     """Ec. (3): R0 = aT + bV + c(100 - RH) - D  [m/min].
 
-    El artículo escribe c(1-RH); con RH en %, la forma original de Wang Zhengfei
-    es c(100-RH). V se toma en m/s (en m/min el término bV daría velocidades irreales).
+    El articulo escribe c(1-RH); con RH en %, la forma original de Wang Zhengfei
+    es c(100-RH). V se toma en m/s (en m/min el termino bV daria velocidades irreales).
     """
     a, b, c, D = 0.03, 0.05, 0.01, 0.3
     return max(a * T + b * V + c * (100.0 - RH) - D, 0.01)
@@ -126,10 +122,10 @@ def coef_pendiente(phi: np.ndarray) -> np.ndarray:
 
 
 def indice_peligro_meteorologico(T, RH, v, dias) -> float:
-    """pm: probabilidad meteorológica a partir de un índice de peligro de incendio.
+    """pm: probabilidad meteorologica a partir de un indice de peligro de incendio.
 
-    El artículo usa el 'Forest Fire Danger Rating' (Fig. 2) sin dar fórmula. Se usa un
-    índice tipo puntaje chino de 5 niveles: cada factor suma puntos, se clasifica en
+    El articulo usa el 'Forest Fire Danger Rating' (Fig. 2) sin dar formula. Se usa un
+    indice tipo puntaje chino de 5 niveles: cada factor suma puntos, se clasifica en
     niveles 1..5 y pm = nivel / 5.
     """
     pts = 0
@@ -143,17 +139,17 @@ def indice_peligro_meteorologico(T, RH, v, dias) -> float:
 
 def generar_terreno(filas, columnas, pendiente_max_deg, tam_celda, rng,
                     fraccion_ladera=0.6) -> np.ndarray:
-    """DEM sintético de montaña: una ladera dominante (plano inclinado que sube hacia
-    el Norte) más colinas suaves aleatorias. Se escala para que la pendiente máxima
+    """DEM sintetico de montana: una ladera dominante (plano inclinado que sube hacia
+    el Norte) mas colinas suaves aleatorias. Se escala para que la pendiente maxima
     entre celdas vecinas ortogonales sea exactamente `pendiente_max_deg`.
-    `fraccion_ladera` es la parte de la pendiente máxima que aporta la ladera.
-    (Simplificación: el artículo usa el DEM real de Anning, Yunnan.)"""
+    `fraccion_ladera` es la parte de la pendiente maxima que aporta la ladera.
+    (Simplificacion: el articulo usa el DEM real de Anning, Yunnan.)"""
     if pendiente_max_deg <= 0:
         return np.zeros((filas, columnas))
     colinas = gaussian_filter(rng.standard_normal((filas, columnas)), sigma=25)
     colinas += 0.5 * gaussian_filter(rng.standard_normal((filas, columnas)), sigma=8)
     gmax = max(np.abs(np.diff(colinas, axis=0)).max(), np.abs(np.diff(colinas, axis=1)).max())
-    colinas /= gmax                                   # pendiente máx de colinas = 1 (unidad/celda)
+    colinas /= gmax                                   # pendiente max de colinas = 1 (unidad/celda)
     ladera = -np.arange(filas)[:, None] * np.ones((1, columnas))  # sube hacia el Norte (fila 0)
     z = fraccion_ladera * ladera + (1 - fraccion_ladera) * colinas
     gmax = max(np.abs(np.diff(z, axis=0)).max(), np.abs(np.diff(z, axis=1)).max())
@@ -161,20 +157,18 @@ def generar_terreno(filas, columnas, pendiente_max_deg, tam_celda, rng,
 
 
 def generar_mosaico(filas, columnas, rng) -> np.ndarray:
-    """(Adaptación) parches de vegetación con distintos Ks de la Tabla 2."""
+    """(Adaptacion) parches de vegetacion con distintos Ks de la Tabla 2."""
     ks_vals = np.array(list(VEGETACION_KS.values()))
     campo = gaussian_filter(rng.standard_normal((filas, columnas)), sigma=30)
     q = np.quantile(campo, np.linspace(0, 1, len(ks_vals) + 1)[1:-1])
     return ks_vals[np.digitize(campo, q)]
 
 
-# ---------------------------------------------------------------------------
-# Autómata celular
-# ---------------------------------------------------------------------------
+# Automata celular
 class AutomataIncendio:
     """M = (A, Q, N, delta)
     A: grilla filas x columnas de celdas de 30 m
-    Q: {S0, S1, S2, S3, S4} (+ no combustible en la adaptación)
+    Q: {S0, S1, S2, S3, S4} (+ no combustible en la adaptacion)
     N: vecindario de Moore (8 vecinos)
     delta: reglas descritas en `paso()`.
     """
@@ -188,7 +182,7 @@ class AutomataIncendio:
 
         self.estado = np.zeros((F, C), dtype=np.int8)
         self.t_estado = np.zeros((F, C), dtype=np.float32)   # tiempo en el estado actual
-        # pt: dificultad de ignición, entero aleatorio en [1,255] (sección 2.2.2)
+        # pt: dificultad de ignicion, entero aleatorio en [1,255] (seccion 2.2.2)
         self.pt = self.rng.integers(1, 256, size=(F, C)).astype(np.float32)
         self.elev = generar_terreno(F, C, p.pendiente_max, L, self.rng)
         self.ks = (generar_mosaico(F, C, self.rng) if self.a.mosaico_vegetacion
@@ -216,7 +210,7 @@ class AutomataIncendio:
         self.t_ardiendo = np.clip(p.factor_t_ardiendo * L / r_base, 10, 300).astype(np.float32)
         self.t_extincion = (p.factor_t_extincion * self.t_ardiendo).astype(np.float32)
 
-        # Precalcular, para cada dirección d, la velocidad R con la que una fuente
+        # Precalcular, para cada direccion d, la velocidad R con la que una fuente
         # en (i - df, j - dc) propaga hacia la celda destino (i, j).
         self.dist = np.array([L * np.hypot(df, dc) for df, dc, *_ in VECINOS])
         self.R_dir = np.zeros((8, F, C), dtype=np.float32)
@@ -227,7 +221,7 @@ class AutomataIncendio:
             self.R_dir[d] = self.R0 * self.ks * self.Kw[d] * coef_pendiente(phi)
         # pd: probabilidad por distancia (1 ortogonal, 1/sqrt2 diagonal)
         self.pd = L / self.dist
-        # Progreso acumulado del frente desde cada dirección
+        # Progreso acumulado del frente desde cada direccion
         self.progreso = np.zeros((8, F, C), dtype=np.float32)
 
         f0, c0 = p.ignicion
@@ -239,7 +233,7 @@ class AutomataIncendio:
 
     @staticmethod
     def _desplazar(arr, df, dc, relleno=0):
-        """out[i,j] = arr[i-df, j-dc]  (valor de la vecina que está en dirección -d)."""
+        """out[i,j] = arr[i-df, j-dc]  (valor de la vecina que esta en direccion -d)."""
         out = np.full_like(arr, relleno, dtype=float if relleno is np.nan else arr.dtype)
         F, C = arr.shape
         si = slice(max(df, 0), F + min(df, 0)); so = slice(max(-df, 0), F + min(-df, 0))
@@ -247,15 +241,14 @@ class AutomataIncendio:
         out[si, sj] = arr[so, sk]
         return out
 
-    # -----------------------------------------------------------------------
     def intensidad_fuego(self):
-        """pf en (0,255): intensidad de la celda ardiendo; crece tras la ignición,
-        alcanza su pico a la mitad de la combustión y decae (curva tipo campana)."""
+        """pf en (0,255): intensidad de la celda ardiendo; crece tras la ignicion,
+        alcanza su pico a la mitad de la combustion y decae (curva tipo campana)."""
         frac = np.clip(self.t_estado / self.t_ardiendo, 0, 1)
         return 255.0 * (0.3 + 0.7 * np.sin(np.pi * frac))
 
     def paso(self):
-        """Una iteración (dt minutos). Actualización síncrona."""
+        """Una iteracion (dt minutos). Actualizacion sincrona."""
         p = self.p
         e = self.estado
         ardiendo = (e == S2_ARDIENDO)
@@ -267,8 +260,8 @@ class AutomataIncendio:
         for d, (df, dc, _, _) in enumerate(VECINOS):
             # La celda destino (i,j) recibe calor de su vecina en (i-df, j-dc)
             fuente_ardiendo = self._desplazar(ardiendo, df, dc, relleno=False)
-            # Regla 1b: si el frente ya entró en la celda (progreso > 0) sigue avanzando
-            # aunque la fuente haya pasado a S3: el fuego ya está dentro de la celda.
+            # Regla 1b: si el frente ya entro en la celda (progreso > 0) sigue avanzando
+            # aunque la fuente haya pasado a S3: el fuego ya esta dentro de la celda.
             activo = (fuente_ardiendo | (self.progreso[d] > 0)) & susceptible
             if not activo.any():
                 continue
@@ -277,7 +270,7 @@ class AutomataIncendio:
             self.progreso[d][activo] += R_act * p.dt
             suma_R += float(R_act.sum()); n_R += R_act.size
             # Regla 2: al llegar el frente (progreso >= distancia) se hace un intento
-            # de ignición con probabilidad P (Ec. 1)
+            # de ignicion con probabilidad P (Ec. 1)
             llega = activo & (self.progreso[d] >= self.dist[d])
             if not llega.any():
                 continue
@@ -285,7 +278,7 @@ class AutomataIncendio:
             R = self.R_dir[d][llega]
             ps = 1.0 - np.exp(-R * p.dt / self.dist[d])           # prob. por velocidad
             suma = self.pd[d] + self.pm + self.pks[llega] + ps     # pd + pm + pks + ps
-            P = np.clip((pf_f / self.pt[llega]) * suma / 4.0, 0, 1)  # normalización a [0,1]
+            P = np.clip((pf_f / self.pt[llega]) * suma / 4.0, 0, 1)  # normalizacion a [0,1]
             exito = self.rng.random(P.shape) < P
             idx = np.flatnonzero(llega)
             nuevo_encendido.flat[idx[exito]] = True
@@ -320,7 +313,7 @@ class AutomataIncendio:
         return bool(np.any((e >= S1_ENCENDIDA) & (e <= S3_EXTINGUIENDOSE)))
 
     def avanzar(self):
-        """Un paso de tiempo; si el fuego ya se apagó solo avanza el reloj."""
+        """Un paso de tiempo; si el fuego ya se apago solo avanza el reloj."""
         if self.activo():
             self.paso()
         else:
@@ -345,8 +338,8 @@ class AutomataIncendio:
                 "tasa_quemada": dq, "tasa_ardiendo": da}
 
     def velocidad_frente(self):
-        """Velocidad media de propagación (m/min) a partir del radio equivalente
-        r = sqrt(A/pi) del área quemada, suavizada con media móvil de 10 min."""
+        """Velocidad media de propagacion (m/min) a partir del radio equivalente
+        r = sqrt(A/pi) del area quemada, suavizada con media movil de 10 min."""
         h = np.array(self.historial)
         r = np.sqrt(h[:, 1] * 1e4 / np.pi)
         v = np.gradient(r, h[:, 0])

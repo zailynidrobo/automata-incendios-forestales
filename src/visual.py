@@ -1,4 +1,4 @@
-"""Utilidades de visualización de la grilla."""
+"""Utilidades de visualizacion de la grilla."""
 import numpy as np
 import matplotlib
 from matplotlib.colors import LightSource
@@ -7,7 +7,7 @@ COLORES = np.array([
     [0.20, 0.55, 0.20],  # S0 sin quemar (verde)
     [1.00, 0.85, 0.10],  # S1 encendida (amarillo)
     [0.95, 0.15, 0.05],  # S2 ardiendo (rojo)
-    [0.55, 0.25, 0.10],  # S3 extinguiéndose (marrón)
+    [0.55, 0.25, 0.10],  # S3 extinguiendose (marron)
     [0.08, 0.08, 0.08],  # S4 quemada (negro)
     [0.25, 0.55, 0.90],  # no combustible (azul)
 ])
@@ -15,7 +15,7 @@ COLORES = np.array([
 
 def imagen_rgb(modelo, recorte=None):
     """RGB de la grilla: color del estado modulado por el sombreado del relieve.
-    En celdas S0 con mosaico se aclara/oscurece según Ks."""
+    En celdas S0 con mosaico se aclara/oscurece segun Ks."""
     e = modelo.estado
     rgb = COLORES[e].copy()
     s0 = e == 0
@@ -47,7 +47,7 @@ def recorte_auto(modelo, margen=15):
 
 def leyenda(ax, con_obstaculos=False):
     from matplotlib.patches import Patch
-    nombres = ["S0 sin quemar", "S1 encendida", "S2 ardiendo", "S3 extinguiéndose", "S4 quemada"]
+    nombres = ["S0 sin quemar", "S1 encendida", "S2 ardiendo", "S3 extinguiendose", "S4 quemada"]
     if con_obstaculos:
         nombres.append("No combustible")
     ax.legend(handles=[Patch(color=COLORES[i], label=n) for i, n in enumerate(nombres)],
